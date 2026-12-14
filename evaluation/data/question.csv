@@ -1,0 +1,13 @@
+question_id,stage,question,expected_answer_or_scale,record_in,wording
+age_18_plus,screening,Apakah Anda berusia 18 tahun atau lebih?,yes / no,sessions.age_18_plus,adapted
+not_in_ea234506,screening,Apakah Anda sedang mengikuti mata kuliah EA234506?,"yes if NOT enrolled, no if enrolled",sessions.not_in_ea234506,adapted
+consent_verbal,consent,Anda dapat berhenti kapan saja. Apakah Anda bersedia mengikuti sesi ini?,yes / no,sessions.consent_verbal,adapted
+first_time_in_building,before T1,Apakah ini pertama kalinya Anda mengunjungi gedung ini?,yes / no / unknown,sessions.first_time_in_building,adapted
+T1,task,"Dengan melihat model gedung saja, Apakah Kamu bisa menentukan dimana tujuan kamu?","Iya, saya bisa [ROOM NAME, FLOOR, BUILDING]",trials.success,verbatim
+SEQ_T1,after T1,"Pada skala 1 sampai 7, seberapa mudah atau sulit tugas tadi bagi Anda?","1 = sangat sulit, 7 = sangat mudah",trials.seq,adapted
+T2,task,Anggap saja kita berada di [FLOOR] dan [ROOM NAME] Bagaimana kita ke [DIFFERENT ROOM NAME]?,"Untuk ke [DIFFERENT ROOM NAME], maka harus [ACCURATELY PINPOINT ROUTE.]",trials.success,verbatim
+SEQ_T2,after T2,"Pada skala 1 sampai 7, seberapa mudah atau sulit tugas tadi bagi Anda?","1 = sangat sulit, 7 = sangat mudah",trials.seq,adapted
+T3,task,"Dari E-kiosk, apakah anda bisa menentukan lokasi anda sekarang?","Iya, saya bisa [LOCATION]",trials.success,verbatim
+SEQ_T3,after T3,"Pada skala 1 sampai 7, seberapa mudah atau sulit tugas tadi bagi Anda?","1 = sangat sulit, 7 = sangat mudah",trials.seq,adapted
+DEBRIEF1,debrief,Bagaimana pendapat Anda tentang penggunaan E-Kiosk ini?,open-ended,sessions.notes,adapted
+DEBRIEF2,debrief,Kesulitan apa yang Anda alami saat menggunakan E-Kiosk ini?,open-ended,sessions.notes,adapted

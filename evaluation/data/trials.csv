@@ -1,0 +1,37 @@
+session_id,task_id,condition,attempt_order,success,time_s,errors,seq,observation
+P01,T1,official,1,1,1,None,7,None
+P01,T2,official,1,1,5,None,7,None
+P01,T3,official,1,1,1,None,7,None
+S01,T1,official,1,1,7,None,7,None
+S01,T2,official,2,1,6,None,7,None
+S01,T3,official,3,1,8,None,7,None
+S02,T1,official,1,1,6,None,7,None
+S02,T2,official,2,1,6,None,6,None
+S02,T3,official,3,1,7,None,7,None
+S03,T1,official,1,1,9,None,6,None
+S03,T2,official,2,1,13,None,6,None
+S03,T3,official,3,1,2,None,7,None
+S04,T1,official,1,1,8,None,7,None
+S04,T2,official,2,0.5,20,None,7,Mixed up selatan and utara at first but changed quiclkly after realizing the mistake
+S04,T3,official,3,1,5,None,7,None
+S05,T1,official,1,1,10,None,7,None
+S05,T2,official,2,1,15,None,6,None
+S05,T3,official,3,1,5,None,7,None
+S06,T1,official,1,0,33,3,1,Assumed 110 at second floor.
+S06,T2,official,2,0,35,3,3,Assume ruang sidang was downstair when asked where to go from 204 -> ruang sidang.
+S06,T3,official,3,1,7,None,6,None
+S07,T1,official,1,0.5,13,2,1,Complained that Everything looked the same
+S07,T2,official,2,0.5,16,2,4,struggled in orbiting needed to wait for the aiutomatic orbiting thingy.
+S07,T3,official,3,1,5,None,6,None
+S08,T1,official,1,1,7,None,6,None
+S08,T2,official,2,1,14,None,6,It would be better if there was floor code to make it easier to find the right floor. It was confusing to find the right floor.
+S08,T3,official,3,1,4,None,7, The text was distracting but the pin was helpful 
+C01,T1,prototype,1,0.5,21,1,6,None
+C01,T2,prototype,2,1,13,None,7,None
+C01,T3,prototype,3,1,5,None,7,None
+C02,T1,prototype,1,1,20,1,6,None
+C02,T2,prototype,2,1,11,None,6,None
+C02,T3,prototype,3,1,5,None,7,None
+C03,T1,prototype,1,1,16,None,6,None
+C03,T2,prototype,2,1,13,None,6,None
+C03,T3,prototype,3,0.5,8,1,7, Was distracted by a external source.
