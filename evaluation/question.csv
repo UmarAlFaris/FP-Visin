@@ -1,0 +1,10 @@
+question_id,stage,question,expected_answer_or_scale
+age_18_plus,screening,Apakah Anda berusia 18 tahun atau lebih?,yes / no
+consent_verbal,consent,Anda dapat berhenti kapan saja. Apakah Anda bersedia mengikuti sesi ini?,yes / no
+Q1,main,Provinsi apa yang memiliki jumlah peserta diterima terbanyak di Indonesia?,Jawa Timur
+Q2,main,Provinsi apa yang memiliki persentase peserta diterima terbanyak di Indonesia?,Maluku
+Q3,main,Berapa persentase peserta diterima dari provinsi X (Random Province)?,Varies
+Q4,main,Ada Berapa dan apa saja pusat UTBK di provinsi X (Random Province)?,Varies
+Q5,main,Pusat UTBK di provinsi X (Random Province) mana yang memiliki jumlah peserta diterima terbanyak?,Varies
+Q6,main,Pilih Salah satu provinsi dari daftar provinsi. apakah anda bisa menunjukkan provinsi tersebut di peta?,yes / no
+Q7,main,Bandingkan jumlah peserta diterima di provinsi X (Random Province) dengan provinsi Y (Random Province). Berapa selisihnya?,Varies

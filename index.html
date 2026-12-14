@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore UTBK 2024 acceptance counts, rates, and centre results by test location.">
+  <title>UTBK 2024 acceptance · Group 08</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="utbk-2024.js" defer></script>
+  <script src="province-paths.js" defer></script>
+  <script src="dashboard.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#ranking-title">Skip to province ranking</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="masthead-id"><span>EA234506</span><span>Group 08</span></div>
+      <a href="#data-notes">Data &amp; method</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="overview">
+      <div>
+        <h1>UTBK 2024 acceptance</h1>
+        <p>By assigned test location</p>
+      </div>
+      <div class="national">
+        <p id="national-label">National totals · Includes shared UI sites</p>
+        <dl aria-labelledby="national-label">
+          <div><dt>Recorded participants</dt><dd id="national-participants">—</dd></div>
+          <div><dt>Accepted</dt><dd id="national-accepted">—</dd></div>
+          <div><dt>Acceptance rate</dt><dd id="national-rate">—</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <noscript><p class="warning">Enable JavaScript to explore the dashboard.</p></noscript>
+    <p class="warning" id="data-error" hidden>The aggregate results or map could not load. Keep the files in the same folder.</p>
+    <p class="sr-only" id="status" role="status"></p>
+
+    <div id="dashboard" hidden>
+      <section class="card atlas" aria-labelledby="map-heading">
+        <header class="section-head atlas-head">
+          <div>
+            <h2 id="map-heading">Acceptance by province</h2>
+            <p>Select a province to see its test centres.</p>
+          </div>
+          <fieldset class="metric-control">
+            <legend>Measure</legend>
+            <input type="radio" name="metric" id="metric-count" value="accepted" checked>
+            <label for="metric-count">Accepted count</label>
+            <input type="radio" name="metric" id="metric-rate" value="rate">
+            <label for="metric-rate">Acceptance rate</label>
+          </fieldset>
+        </header>
+        <div class="atlas-body">
+          <div class="map-viewport">
+            <svg id="map" viewBox="15 18 930 368" role="group" aria-labelledby="map-title map-description">
+              <title id="map-title">Map of Indonesia's test provinces</title>
+              <desc id="map-description">Province colour shows the selected measure. The province ranking offers the same values and details using the keyboard.</desc>
+              <g id="map-provinces"></g>
+              <g class="map-labels" aria-hidden="true">
+                <text x="88" y="217">SUMATRA</text>
+                <text x="354" y="102">KALIMANTAN</text>
+                <text x="315" y="338">JAVA</text>
+                <text x="567" y="131">SULAWESI</text>
+                <text x="700" y="229">MALUKU</text>
+                <text x="884" y="162">PAPUA</text>
+                <text x="517" y="367">NUSA TENGGARA</text>
+              </g>
+              <g id="map-outline" pointer-events="none" aria-hidden="true" hidden>
+                <path class="map-halo"></path>
+                <path class="map-outline"></path>
+              </g>
+            </svg>
+          </div>
+          <div class="map-context">
+            <div class="legend">
+              <p id="legend-title">Accepted count</p>
+              <div class="legend-ramp" aria-hidden="true"></div>
+              <div class="legend-labels"><span id="legend-min"></span><span id="legend-max"></span></div>
+            </div>
+            <div class="map-leader" id="map-feature">
+              <p id="map-feature-label">Highest accepted count</p>
+              <strong id="map-feature-value"></strong>
+              <p id="map-feature-name"></p>
+            </div>
+          </div>
+        </div>
+        <div id="map-detail-slot"></div>
+      </section>
+
+      <div class="ranking-workspace" id="ranking-workspace">
+        <section class="card ranking" aria-labelledby="ranking-title">
+          <header class="section-head ranking-head">
+            <div>
+              <h2 id="ranking-title" tabindex="-1">Province ranking</h2>
+              <p id="ranking-description"></p>
+            </div>
+            <p id="ranking-scale"></p>
+          </header>
+          <div class="ranking-columns" aria-hidden="true"><span>Province</span><span>Accepted</span><span>Rate</span><span></span></div>
+          <ol class="province-list" id="province-list" role="list" aria-describedby="ranking-description"></ol>
+        </section>
+
+        <aside class="detail-dock" id="detail-dock" aria-label="Province details">
+          <div class="card detail-placeholder" id="detail-placeholder">
+            <h2>Test centres</h2>
+            <p>Select a province from the map or ranking.</p>
+          </div>
+          <section class="card detail-popup" id="province-detail" aria-labelledby="detail-title" tabindex="-1" hidden>
+            <header class="detail-head">
+              <div>
+                <h2 id="detail-title"></h2>
+                <p id="detail-total"></p>
+              </div>
+              <button class="close-button" id="detail-close" type="button" aria-label="Close test centre details">×</button>
+            </header>
+            <p class="detail-scope" id="detail-scope" hidden>Excludes shared Universitas Indonesia test sites.</p>
+            <p class="detail-order" id="detail-order"></p>
+            <div class="centre-scroll" id="centre-scroll" role="region" aria-label="Test centre list" aria-describedby="detail-order" tabindex="0">
+              <ol id="centre-list" role="list"></ol>
+            </div>
+          </section>
+        </aside>
+        <svg class="connector" id="connector" aria-hidden="true" hidden><path></path></svg>
+      </div>
+    </div>
+
+    <details class="methods" id="data-notes">
+      <summary>Data &amp; method</summary>
+      <div class="methods-content">
+        <p>Acceptance rate is accepted records divided by recorded participants. Provinces group records by assigned test location. The extract has no attendance field.</p>
+        <p>National totals include the shared Universitas Indonesia group of <span id="shared-ui"></span>. The Jawa Barat and DKI Jakarta rows exclude these sites. Rates based on fewer than 100 recorded participants are flagged in the rate ranking.</p>
+        <p>Outcomes use Group 08’s aggregate of the local <a href="https://github.com/hansputera/snbt-historic">SNBT Historic</a> 2024 extract and 2024 centre mapping. <span id="inferred-coverage"></span></p>
+        <p>Map boundaries © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, simplified from the <a href="https://github.com/ahsa29/kpu-osm-boundaries-2026">9 October 2026 boundary snapshot, 10 October revision</a>, under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
+      </div>
+    </details>
+  </main>
+</body>
+</html>
