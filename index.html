@@ -53,7 +53,7 @@
         <header class="section-head atlas-head">
           <div>
             <h2 id="map-heading" data-id="Penerimaan per provinsi">Acceptance by province</h2>
-            <p data-id="Pilih provinsi di peta atau peringkat untuk melihat lokasi ujian.">Select a province on the map or in the ranking to see test centres.</p>
+            <p data-id="Pilih provinsi untuk melihat lokasi ujian. Skala peta sisipan berbeda.">Select a province to see test centres. Insets use different scales.</p>
           </div>
           <fieldset class="metric-control">
             <legend class="sr-only" data-id="Urutkan berdasarkan">Rank by</legend>
@@ -73,9 +73,9 @@
               <desc id="map-description"></desc>
               <g id="map-provinces"></g>
               <g class="map-labels" aria-hidden="true">
-                <text x="88" y="217">SUMATERA</text>
+                <text x="88" y="217" data-id="SUMATRA">SUMATRA</text>
                 <text x="354" y="102">KALIMANTAN</text>
-                <text x="378" y="267">JAWA</text>
+                <text x="378" y="267" data-id="JAWA">JAVA</text>
                 <text x="567" y="131">SULAWESI</text>
                 <text x="884" y="162">PAPUA</text>
                 <text x="572" y="378">NUSA TENGGARA</text>
@@ -83,10 +83,9 @@
               <g id="map-outline" pointer-events="none" aria-hidden="true" hidden>
                 <path class="map-halo"></path>
                 <path class="map-outline"></path>
+                <path class="selection-fill"></path>
               </g>
             </svg>
-            <svg class="guide-lines" aria-hidden="true"></svg>
-            <div id="map-shortcuts"></div>
             <div id="map-pin" aria-hidden="true" hidden></div>
             <div id="preview" aria-hidden="true" hidden>
               <strong id="preview-name"></strong>
@@ -108,7 +107,20 @@
             </div>
           </div>
         </div>
-        <div id="map-detail-slot"></div>
+        <div class="insets" role="group" aria-label="Province insets at different scales" data-id-label="Peta sisipan provinsi dengan skala berbeda">
+          <section aria-labelledby="sumatra-title">
+            <h3 id="sumatra-title" data-id="Kepulauan di sekitar Sumatra">Islands off Sumatra</h3>
+            <div class="inset-group" id="sumatra-insets"></div>
+          </section>
+          <section aria-labelledby="java-title">
+            <h3 id="java-title" data-id="Jawa dan Bali">Java and Bali</h3>
+            <div class="inset-group" id="java-insets"></div>
+          </section>
+          <section aria-labelledby="maluku-title">
+            <h3 id="maluku-title" data-id="Kepulauan Maluku">Maluku Islands</h3>
+            <div class="inset-group" id="maluku-insets"></div>
+          </section>
+        </div>
       </section>
 
       <div class="ranking-workspace" id="ranking-workspace">
@@ -199,6 +211,7 @@
       <div class="methods-content">
         <p data-id="Persentase diterima dihitung dari jumlah peserta yang diterima dibagi seluruh peserta tercatat. Hasil dikelompokkan berdasarkan lokasi ujian yang ditetapkan, terlepas dari perguruan tinggi yang menerima peserta. Data tidak mencatat kehadiran.">Acceptance rate is the number accepted divided by all recorded participants. Results are grouped by assigned test location, regardless of which university admitted the participant. The extract has no attendance field.</p>
         <p id="ui-method"></p>
+        <p><span data-id="Nama provinsi mengikuti">Province names follow the</span> <a href="https://jdih.sumutprov.go.id/assets/reg/1753776905441_KEPMEN_NOMOR_300222430_TAHUN_2025.pdf#page=6" data-id="daftar wilayah Kementerian Dalam Negeri">Ministry of Home Affairs register</a>. <span data-id="Warna pada peta utama dan peta sisipan memakai legenda yang sama. Luas gambar antarprovinsi pada peta sisipan tidak dapat dibandingkan.">The main map and insets share a colour legend. Inset areas cannot be compared across provinces.</span></p>
         <p><span data-id="Kelompok 08 mengolah data tahun 2024 dari">Group 08 aggregated the 2024 extract from</span> <a href="https://github.com/hansputera/snbt-historic">SNBT Historic</a> <span data-id="dan pemetaan lokasi ujian 2024.">and the 2024 centre mapping.</span> <span id="inferred-coverage"></span></p>
         <p><span data-id="Batas wilayah ©">Map boundaries ©</span> <a href="https://www.openstreetmap.org/copyright" data-id="kontributor OpenStreetMap">OpenStreetMap contributors</a>, <span data-id="disederhanakan dari">simplified from the</span> <a href="https://github.com/ahsa29/kpu-osm-boundaries-2026" data-id="peta 9 Oktober 2026, revisi 10 Oktober">9 October 2026 boundary snapshot, 10 October revision</a>, <span data-id="dengan lisensi">under</span> <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
       </div>

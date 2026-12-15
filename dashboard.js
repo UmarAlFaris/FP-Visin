@@ -69,7 +69,7 @@ const anchors = {
 };
 const aliases = {
   11: "nad", 12: "sumut", 13: "sumbar", 16: "sumsel", 19: "babel bangka belitung",
-  21: "kepri", 31: "jakarta dki", 32: "jabar", 33: "jateng", 34: "diy jogja yogya jogjakarta", 35: "jatim",
+  21: "kepri", 31: "jakarta dki dkj", 32: "jabar", 33: "jateng", 34: "diy jogja yogya jogjakarta", 35: "jatim",
   52: "ntb", 53: "ntt", 61: "kalbar", 62: "kalteng", 63: "kalsel", 64: "kaltim", 65: "kaltara",
   71: "sulut", 72: "sulteng", 73: "sulsel", 74: "sultra", 76: "sulbar", 82: "malut",
   92: "pabar", 93: "pasel", 94: "pateng", 95: "papeg", 96: "pbd"
@@ -100,8 +100,14 @@ function qualifier(p) {
 }
 
 const normalized = value => value.trim().toLowerCase().replace(/\s+/g, " ");
+const alternateNames = {
+  11: ["daerah istimewa aceh", "nanggroe aceh darussalam"],
+  31: ["daerah khusus jakarta", "dki jakarta", "dkj jakarta", "daerah khusus ibu kota jakarta"],
+  34: ["di yogyakarta"]
+};
 function matchesProvince(province, query) {
   return province.name.toLowerCase().includes(query) ||
+    alternateNames[province.code]?.some(name => name.startsWith(query)) ||
     aliases[province.code]?.split(" ").some(alias => alias.startsWith(query));
 }
 
@@ -119,7 +125,7 @@ function bandLabel(index, metric) {
 
 function initialize(data, boundaries) {
   const maxCount = Math.ceil(Math.max(...data.provinces.map((province) => province.accepted)) / 10000) * 10000;
-  const desktop = matchMedia("(min-width: 63rem)");
+  const stacked = matchMedia("(max-width: 60rem)");
   const mapGroup = byId("map-provinces");
   const mapOutline = byId("map-outline");
   const outlinePaths = mapOutline.querySelectorAll("path");
@@ -160,57 +166,32 @@ function initialize(data, boundaries) {
     return measure.format(measure.value(p));
   }
 
-  // Shortcuts lead to the same province as its outline. The dots are label anchors,
-  // not capitals or individual test locations. Keep targets off neighbouring land.
-  // [short label, desktop x, y, narrow screen horizontal fraction, rail]
-  const shortcuts = {
-    21: ["Kepri", 215, 76, .19, "top"],
-    19: ["Babel", 305, 242, .37, "top"],
-    82: ["Malut", 720, 72, .72, "top"],
-    31: ["Jakarta", 210, 324, .14, "bottom"],
-    34: ["Jogja", 328, 360, .39, "bottom"],
-    51: ["Bali", 426, 366, .60, "bottom"],
-    81: ["Maluku", 708, 266, .85, "bottom"]
-  };
-
-  function makeShortcut(province) {
-    const code = province.code;
-    if (!shortcuts[code]) return {};
-    const line = svgElement("line");
-    const dot = svgElement("circle");
-    dot.setAttribute("r", "3");
-    viewport.querySelector(".guide-lines").append(line, dot);
-    const shortcut = element("button", undefined, "shortcut");
-    shortcut.id = "shortcut-" + code;
-    shortcut.type = "button";
-    shortcut.append(element("span", shortcuts[code][0]));
-    byId("map-shortcuts").append(shortcut);
-    return { shortcut, line, dot };
-  }
-
-  function positionShortcuts() {
-    const matrix = map.getScreenCTM();
-    if (!matrix || !viewport.clientWidth) return;
-    const bounds = viewport.getBoundingClientRect();
-    const project = (x, y) => {
-      const p = new DOMPoint(x, y).matrixTransform(matrix);
-      return [p.x - bounds.left - viewport.clientLeft, p.y - bounds.top - viewport.clientTop];
-    };
-    const narrow = parseFloat(getComputedStyle(map).top) > 0; // Reserved rows above and below the SVG.
-    for (const [code, [, sx, sy, portion, rail]] of Object.entries(shortcuts)) {
-      const { shortcut, line, dot } = entries.get(code);
-      const [x, y] = project(...anchors[code]);
-      const [left, top] = narrow
-        ? [portion * viewport.clientWidth, rail === "top" ? 22 : viewport.clientHeight - 22]
-        : project(sx, sy);
-      shortcut.style.left = left + "px";
-      shortcut.style.top = top + "px";
-      line.setAttribute("x1", x);
-      line.setAttribute("y1", y);
-      line.setAttribute("x2", left);
-      line.setAttribute("y2", top);
-      dot.setAttribute("cx", x);
-      dot.setAttribute("cy", y);
+  // Each inset fits its own outline. Only the colour scale is shared.
+  function buildInsets() {
+    for (const [group, codes] of [["sumatra", ["21", "19"]], ["java", ["31", "34", "51"]], ["maluku", ["81", "82"]]]) {
+      for (const code of codes) {
+        const province = provinces.get(code);
+        const entry = entries.get(code);
+        const button = element("button", undefined, "inset");
+        button.id = "inset-" + code;
+        button.type = "button";
+        button.setAttribute("aria-controls", popup.id);
+        const svg = svgElement("svg");
+        svg.setAttribute("aria-hidden", "true");
+        const { x, y, width, height } = entry.mapPath.getBBox();
+        const pad = Math.max(width, height) * .04;
+        svg.setAttribute("viewBox", [x - pad, y - pad, width + pad * 2, height + pad * 2].join(" "));
+        const shape = svgElement("path");
+        shape.setAttribute("d", boundaries[code]);
+        svg.append(shape);
+        button.append(svg, element("span", province.name));
+        byId(group + "-insets").append(button);
+        button.addEventListener("click", () => openPopup(province, button));
+        button.addEventListener("pointerenter", event => showPreview(event, province));
+        button.addEventListener("pointerleave", hidePreview);
+        entry.inset = button;
+        entry.insetShape = shape;
+      }
     }
   }
 
@@ -225,38 +206,23 @@ function initialize(data, boundaries) {
     const top = point.y - rect.top - viewport.clientTop;
     pin.style.left = left + "px";
     pin.style.top = top + "px";
-    // A selected shortcut already connects a label to the correct island.
-    pin.classList.toggle("dot-only", !!shortcuts[selected.code]);
-    if (shortcuts[selected.code]) return;
     const shift = Math.min(rect.width - left - pin.offsetWidth - 8, Math.max(8 - left, -pin.offsetWidth / 2));
     pin.style.setProperty("--shift", shift + "px");
-
-    // Choose the shortest leader that keeps the name clear of nearby buttons.
-    const height = pin.offsetHeight;
-    const neighbours = [...byId("map-shortcuts").children].map(button => button.getBoundingClientRect())
-      .filter(box => box.left < point.x + shift + pin.offsetWidth && box.right > point.x + shift);
-    for (const length of [19, 40, 65, 90]) {
-      for (const below of [false, true]) {
-        const y = below ? point.y + length : point.y - length - height;
-        if (y < rect.top + 3 || y + height > rect.bottom - 3) continue;
-        if (neighbours.some(box => y < box.bottom && y + height > box.top)) continue;
-        pin.classList.toggle("below", below);
-        pin.style.setProperty("--length", length + "px");
-        return;
-      }
-    }
-    pin.classList.add("dot-only");
+    pin.classList.toggle("below", top < pin.offsetHeight + 24);
   }
 
   function hidePreview() {
     preview.hidden = true;
     previewCode = null;
+    mapGroup.querySelector(".previewing")?.classList.remove("previewing");
   }
 
   function showPreview(event, province) {
     if (event.pointerType === "touch" || event.buttons) return;
     if (previewCode !== province.code) {
+      hidePreview();
       previewCode = province.code;
+      entries.get(previewCode).mapPath.classList.add("previewing");
       byId("preview-name").textContent = province.name;
       const count = element("span", integer.format(province.accepted) + tr(" diterima", " accepted"));
       const pct = element("span", tr("Persentase ", "") + percentage.format(rate(province)) + tr("", " rate"));
@@ -270,8 +236,10 @@ function initialize(data, boundaries) {
       preview.hidden = false;
     }
     const bounds = viewport.getBoundingClientRect();
-    const x = event.clientX - bounds.left;
-    const y = event.clientY - bounds.top;
+    const fromInset = event.currentTarget.classList.contains("inset");
+    const anchor = fromInset && new DOMPoint(...anchors[province.code]).matrixTransform(map.getScreenCTM());
+    const x = (anchor ? anchor.x : event.clientX) - bounds.left;
+    const y = (anchor ? anchor.y : event.clientY) - bounds.top;
     const width = preview.offsetWidth;
     const height = preview.offsetHeight;
     const left = x + 16 + width < bounds.width ? x + 16 : x - width - 16;
@@ -281,7 +249,7 @@ function initialize(data, boundaries) {
 
   function updateConnector() {
     connector.setAttribute("hidden", "");
-    if (!selected || !desktop.matches || opener !== entries.get(selected.code).button) return;
+    if (!selected || stacked.matches || opener !== entries.get(selected.code).button) return;
 
     const surface = workspace.getBoundingClientRect();
     const row = opener.getBoundingClientRect();
@@ -297,18 +265,17 @@ function initialize(data, boundaries) {
   }
 
   function renderSelection() {
-    for (const [code, { button, mapPath, shortcut }] of entries) {
+    for (const [code, { button, mapPath, inset }] of entries) {
       const expanded = String(code === selected?.code);
       button.setAttribute("aria-expanded", expanded);
       mapPath.setAttribute("aria-expanded", expanded);
-      if (shortcut) {
-        shortcut.setAttribute("aria-expanded", expanded);
-        entries.get(code).line.classList.toggle("selected", code === selected?.code);
-      }
+      inset?.setAttribute("aria-expanded", expanded);
     }
     mapOutline.toggleAttribute("hidden", !selected);
     if (selected) {
       for (const path of outlinePaths) path.setAttribute("d", boundaries[selected.code]);
+      mapOutline.querySelector(".selection-fill").setAttribute("fill", entries.get(selected.code).mapPath.getAttribute("fill"));
+      mapOutline.classList.toggle("fine", !!entries.get(selected.code).inset);
     }
 
     pin.hidden = !selected;
@@ -332,20 +299,6 @@ function initialize(data, boundaries) {
       `${label} by assigned test province. Lighter colours mean higher values. ` +
       `${leader.name} leads the 38 provinces with ${metricValue(leader)}.${selection} ` +
       "Use the province ranking to explore all values and test centres by keyboard.");
-  }
-
-  function placePopup() {
-    let destination = dock;
-    if (selected && !desktop.matches) {
-      const { button, row } = entries.get(selected.code);
-      destination = opener === button ? row : byId("map-detail-slot");
-    }
-    if (popup.parentElement !== destination) {
-      const focused = popup.contains(document.activeElement) ? document.activeElement : null;
-      destination.append(popup);
-      focused?.focus({ preventScroll: true });
-    }
-    updateConnector();
   }
 
   function fitDock() {
@@ -377,7 +330,7 @@ function initialize(data, boundaries) {
     hidePreview();
     popup.hidden = true;
     placeholder.hidden = false;
-    placePopup();
+    updateConnector();
     renderSelection();
     if (restore) {
       previous.focus();
@@ -403,7 +356,7 @@ function initialize(data, boundaries) {
     renderCentres();
     placeholder.hidden = true;
     popup.hidden = false;
-    placePopup();
+    updateConnector();
     renderSelection();
     status.textContent = `${province.name}. ${locationCount(province)}.${qualifier(province)}`;
     focusPanel();
@@ -411,7 +364,9 @@ function initialize(data, boundaries) {
 
   function renderCentres() {
     const province = selected;
-    const locations = province.locations;
+    const measure = measures[metric];
+    const locations = [...province.locations].sort((a, b) =>
+      measure.value(b) - measure.value(a) || provinceOrder.compare(a.name, b.name));
     byId("compare-view").hidden = true;
     byId("location-view").hidden = false;
     byId("detail-title").textContent = province.name;
@@ -419,17 +374,27 @@ function initialize(data, boundaries) {
     popup.setAttribute("aria-describedby", "detail-total");
     byId("detail-total").textContent = totals(province) + (smallGroup(province) ? " · " + groupLabel() : "");
     byId("shared-card").hidden = !province.excludesSharedUi;
-    byId("detail-order").textContent = locationCount(province) + tr(" · Berdasarkan jumlah diterima", " by accepted count");
+    byId("detail-order").textContent = locationCount(province) + " · " + measure.label + tr(" tertinggi dahulu", ", highest first");
     const rows = locations.map((location) => {
       const item = element("li");
       const name = element("span");
       const locality = location.inferred ? location.locality + tr(" · Provinsi diperkirakan", " · Inferred province") : location.locality;
       name.append(element("span", location.name, "centre-name"), element("span", locality, "centre-locality"));
       const counts = element("span", undefined, "centre-counts");
-      counts.append(element("strong", integer.format(location.accepted)),
-        element("span", tr(" diterima", " accepted out"), "sr-only"),
-        tr(" dari ", " of ") + integer.format(location.participants),
-        element("span", tr(" peserta tercatat", " recorded participants"), "sr-only"));
+      const accepted = integer.format(location.accepted);
+      const total = integer.format(location.participants);
+      if (smallGroup(location)) name.append(element("span", groupLabel(), "small-location"));
+      if (metric === "rate") {
+        counts.append(element("strong", percentage.format(rate(location))),
+          element("span", tr(" diterima", " accepted"), "sr-only"));
+        const fraction = element("span", accepted, "centre-base");
+        fraction.append(element("span", tr(" diterima", " accepted"), "sr-only"), tr(" dari ", " of ") + total);
+        counts.append(fraction);
+      } else {
+        counts.append(element("strong", accepted), element("span", tr(" diterima", " accepted out"), "sr-only"),
+          tr(" dari ", " of ") + total);
+      }
+      counts.append(element("span", tr(" peserta tercatat", " recorded participants"), "sr-only"));
       item.append(name, counts);
       return item;
     });
@@ -670,14 +635,11 @@ function initialize(data, boundaries) {
     path.setAttribute("d", boundaries[province.code]);
     path.setAttribute("role", "button");
     path.setAttribute("tabindex", "-1");
-    const extra = makeShortcut(province);
-    for (const target of [path, extra.shortcut].filter(Boolean)) {
-      target.setAttribute("aria-controls", popup.id);
-      target.addEventListener("pointerenter", event => showPreview(event, province));
-      target.addEventListener("pointermove", event => showPreview(event, province));
-      target.addEventListener("pointerleave", hidePreview);
-      target.addEventListener("click", () => openPopup(province, target));
-    }
+    path.setAttribute("aria-controls", popup.id);
+    path.addEventListener("pointerenter", event => showPreview(event, province));
+    path.addEventListener("pointermove", event => showPreview(event, province));
+    path.addEventListener("pointerleave", hidePreview);
+    path.addEventListener("click", () => openPopup(province, path));
     path.addEventListener("keydown", (event) => {
       if (event.key === "Enter" || event.key === " ") {
         event.preventDefault();
@@ -708,7 +670,7 @@ function initialize(data, boundaries) {
     icon.setAttribute("aria-hidden", "true");
     button.append(mark, count, rateValue, icon);
     row.append(button);
-    entries.set(province.code, { row, button, rank, fill, count, rateValue, mapPath: path, scope, ...extra });
+    entries.set(province.code, { row, button, rank, fill, count, rateValue, mapPath: path, scope });
   }
 
   function renderMetric() {
@@ -734,7 +696,7 @@ function initialize(data, boundaries) {
         : name + tr(", urutkan dari tertinggi", ", sort highest first"));
     }
     sorted.forEach((province, index) => {
-      const { button, rank, fill, count, rateValue, mapPath, shortcut, scope } = entries.get(province.code);
+      const { button, rank, fill, count, rateValue, mapPath, inset, insetShape, scope } = entries.get(province.code);
       count.textContent = integer.format(province.accepted);
       rateValue.textContent = percentage.format(rate(province));
       if (province.excludesSharedUi) scope.textContent = tr("Lokasi gabungan UI ditampilkan terpisah", "Shared UI sites shown separately");
@@ -754,18 +716,16 @@ function initialize(data, boundaries) {
         `${count.textContent} diterima. Persentase diterima ${rateValue.textContent}.`,
         `Show test centres in ${province.name}. National rank ${index + 1} by ${label.toLowerCase()}. ` +
         `${count.textContent} accepted. ${rateValue.textContent} acceptance rate.`) + qualifier(province);
-      if (shortcut) {
-        const shortName = shortcuts[province.code][0];
-        shortcut.setAttribute("aria-label", (province.name.includes(shortName) ? "" : shortName + " · ") + description);
+      if (inset) {
+        inset.setAttribute("aria-label", description);
+        insetShape.setAttribute("fill", cividis[band]);
       }
       button.setAttribute("aria-label", description);
       mapPath.setAttribute("aria-label", description);
     });
 
     // Reversing the display order never renumbers the national ranks.
-    const currentFocus = popup.contains(document.activeElement) && document.activeElement;
     for (const p of ascending ? sorted.reverse() : sorted) ranking.append(entries.get(p.code).row);
-    if (currentFocus) currentFocus.focus({ preventScroll: true });
     byId("legend-items").replaceChildren(...cividis.map((colour, index) => {
       const item = element("li");
       const swatch = element("span", "", "swatch");
@@ -782,11 +742,13 @@ function initialize(data, boundaries) {
     ascending = reverse && nextMetric === metric ? !ascending : false;
     metric = nextMetric;
     renderMetric();
+    if (selected && byId("compare-view").hidden) renderCentres();
     const label = measures[metric].label.toLowerCase();
     status.textContent = tr(
       `Diurutkan menurut ${label}, ${ascending ? "terendah" : "tertinggi"} dahulu. ${leader.name} tertinggi secara nasional dengan ${metricValue(leader)}. `,
       `Ranked by ${label}, ${ascending ? "lowest" : "highest"} first. ${leader.name} leads nationally with ${metricValue(leader)}. `
-    ) + byId("results").textContent + ".";
+    ) + byId("results").textContent + "." +
+      (selected && byId("compare-view").hidden ? " " + byId("detail-order").textContent + "." : "");
   }
 
   function renderLanguage() {
@@ -859,14 +821,12 @@ function initialize(data, boundaries) {
   });
   for (const radio of radios) radio.addEventListener("change", () => sortRanking(radio.value));
   for (const button of sortButtons) button.addEventListener("click", () => sortRanking(button.dataset.sort, true));
-  desktop.addEventListener("change", placePopup);
   window.addEventListener("scroll", updateConnector, { passive: true });
   window.addEventListener("resize", () => {
     hidePreview();
     fitDock();
   });
   const layoutObserver = new ResizeObserver(() => {
-    positionShortcuts();
     if (!selected) return;
     fitDock();
     positionPin();
@@ -875,15 +835,17 @@ function initialize(data, boundaries) {
   layoutObserver.observe(viewport);
   layoutObserver.observe(popup);
   document.querySelector('a[href="#data-notes"]').addEventListener("click", () => { byId("data-notes").open = true; });
-  renderLanguage();
   byId("dashboard").hidden = false;
-  positionShortcuts();
+  buildInsets();
+  renderLanguage();
 }
 
 const data = globalThis.UTBK_2024;
 const boundaries = globalThis.UTBK_PROVINCE_PATHS;
 if (data && boundaries && data.provinces.every(({ code }) => boundaries[code])) {
-  initialize(data, boundaries);
+  // The aggregate retains its source labels. Expand the two abbreviated names for display.
+  const fullNames = { 31: "Daerah Khusus Ibukota Jakarta", 34: "Daerah Istimewa Yogyakarta" };
+  initialize({ ...data, provinces: data.provinces.map(p => ({ ...p, name: fullNames[p.code] ?? p.name })) }, boundaries);
 } else {
   byId("data-error").hidden = false;
 }
