@@ -53,7 +53,7 @@
         <header class="section-head atlas-head">
           <div>
             <h2 id="map-heading" data-id="Penerimaan per provinsi">Acceptance by province</h2>
-            <p data-id="Pilih provinsi untuk melihat lokasi ujian. Skala peta sisipan berbeda.">Select a province to see test centres. Insets use different scales.</p>
+            <p data-id="Pilih provinsi untuk melihat lokasi ujian. Skala peta sisipan berbeda.">Select a province to see test locations. Insets use different scales.</p>
           </div>
           <fieldset class="metric-control">
             <legend class="sr-only" data-id="Urutkan berdasarkan">Rank by</legend>
@@ -99,6 +99,7 @@
               <div class="legend-head"><strong id="legend-title"></strong><span data-id="Provinsi">Provinces</span></div>
               <ul id="legend-items" role="list" aria-labelledby="legend-title"></ul>
             </div>
+            <p id="distribution"></p>
             <div class="map-leader" id="map-feature">
               <p id="map-feature-label">Highest accepted count</p>
               <strong id="map-feature-value"></strong>
@@ -145,19 +146,22 @@
             <button type="button" data-sort="rate" aria-controls="province-list"><b data-id="Persen">Rate</b> <span aria-hidden="true"></span></button>
           </div>
           <p id="results" class="sr-only"></p>
-          <ol class="province-list" id="province-list" role="list" aria-describedby="ranking-description"></ol>
+          <span id="ranking-overview" hidden></span>
+          <ol class="province-list" id="province-list" role="list" aria-labelledby="ranking-title"
+              aria-describedby="ranking-description ranking-scale ranking-overview distribution results"></ol>
         </section>
 
         <aside class="detail-dock" id="detail-dock" aria-label="Province details" data-id-label="Detail provinsi">
           <div class="card detail-placeholder" id="detail-placeholder">
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
-            <div><h2 data-id="Lokasi ujian">Test centres</h2>
+            <div><h2 data-id="Lokasi ujian">Test locations</h2>
             <p data-id="Pilih provinsi untuk melihat lokasi ujian atau membandingkan hasil.">Select a province to explore locations or compare results.</p></div>
           </div>
           <section class="card detail-popup" id="province-detail" aria-labelledby="detail-title" aria-describedby="detail-total" tabindex="-1" hidden>
             <header class="detail-head">
               <div>
                 <h2 id="detail-title"></h2>
+                <span class="sr-only" id="detail-rank"></span>
                 <p id="detail-total"></p>
               </div>
               <button class="close-button" id="detail-close" type="button" aria-label="Close province details" data-id-label="Tutup detail provinsi">×</button>
@@ -167,6 +171,7 @@
                 <button class="compare-button" type="button" id="compare-open" data-id="Bandingkan provinsi">Compare provinces</button>
                 <button class="text-action" type="button" id="jump-map" data-id="Lihat di peta ↑">Show on map ↑</button>
               </div>
+              <p id="detail-inference" hidden></p>
               <div id="shared-card" hidden>
                 <h3>Universitas Indonesia <span data-id="Lokasi gabungan">Shared sites</span></h3>
                 <p id="shared-values"></p>
@@ -196,9 +201,9 @@
                 </table>
                 <h3 data-id="Selisih">Difference</h3>
                 <ul id="compare-gaps" role="list"></ul>
-                <p id="compare-note" hidden></p>
+                <div id="compare-note" hidden></div>
               </div>
-              <button type="button" class="text-action" id="compare-back" data-id="← Kembali ke lokasi ujian">← Back to test centres</button>
+              <button type="button" class="text-action" id="compare-back" data-id="← Kembali ke lokasi ujian">← Back to test locations</button>
             </div>
           </section>
         </aside>
@@ -212,7 +217,16 @@
         <p data-id="Persentase diterima dihitung dari jumlah peserta yang diterima dibagi seluruh peserta tercatat. Hasil dikelompokkan berdasarkan lokasi ujian yang ditetapkan, terlepas dari perguruan tinggi yang menerima peserta. Data tidak mencatat kehadiran.">Acceptance rate is the number accepted divided by all recorded participants. Results are grouped by assigned test location, regardless of which university admitted the participant. The extract has no attendance field.</p>
         <p id="ui-method"></p>
         <p><span data-id="Nama provinsi mengikuti">Province names follow the</span> <a href="https://jdih.sumutprov.go.id/assets/reg/1753776905441_KEPMEN_NOMOR_300222430_TAHUN_2025.pdf#page=6" data-id="daftar wilayah Kementerian Dalam Negeri">Ministry of Home Affairs register</a>. <span data-id="Warna pada peta utama dan peta sisipan memakai legenda yang sama. Luas gambar antarprovinsi pada peta sisipan tidak dapat dibandingkan.">The main map and insets share a colour legend. Inset areas cannot be compared across provinces.</span></p>
-        <p><span data-id="Kelompok 08 mengolah data tahun 2024 dari">Group 08 aggregated the 2024 extract from</span> <a href="https://github.com/hansputera/snbt-historic">SNBT Historic</a> <span data-id="dan pemetaan lokasi ujian 2024.">and the 2024 centre mapping.</span> <span id="inferred-coverage"></span></p>
+        <p><span data-id="Kelompok 08 mencocokkan kode pusat dan subpusat UTBK 2024 dari">Group 08 matched 2024 centre and sub-centre codes from</span> <a href="https://github.com/hansputera/snbt-historic">SNBT Historic</a> <span data-id="dengan daftar lokasi ujian yang diterbitkan.">to published test locations.</span> <span id="inferred-coverage"></span></p>
+        <h3 id="mapping-title" data-id="Sumber pemetaan lokasi ujian">Test location sources</h3>
+        <ul class="mapping-links" aria-labelledby="mapping-title">
+          <li><a href="https://www.snpmb.id/utbk-snbt/pusat-utbk" data-id="SNPMB · Pusat UTBK">SNPMB · UTBK centres</a></li>
+          <li><a href="https://www.snpmb.id/utbk-snbt/kota-utbk-pilihan-peserta" data-id="SNPMB · Kota pilihan peserta">SNPMB · City choices</a></li>
+          <li><a href="https://www.snpmb.id/utbk-snbt/sub-pusat-utbk" data-id="SNPMB · Subpusat UTBK">SNPMB · Sub-centres</a></li>
+          <li><a href="https://duniakuliah.kompas.com/read/2024/03/25/075600271/utbk-2024-dilaksanakan-di-mana-cermati-lokasi-sub-pusat-utbk-nya?page=all" data-id="Kompas · Lokasi subpusat 2024">Kompas · 2024 sub-centre locations</a></li>
+          <li><a href="https://edukasi.okezone.com/read/2024/04/30/65/3002438/begini-kondisi-pelaksanaan-utbk-snbt-2024-di-ui-peserta-pahami-aturannya?page=1" data-id="Okezone · Lokasi ujian UI 2024">Okezone · 2024 UI test locations</a></li>
+          <li><a href="https://rri.co.id/fak-fak/iptek/1465594/unipa-dukung-pelaksanaan-utbk-di-kabupaten-fakfak" data-id="RRI · Fakfak 2025 (konteks lokasi)">RRI · Fakfak 2025 (location context)</a></li>
+        </ul>
         <p><span data-id="Batas wilayah ©">Map boundaries ©</span> <a href="https://www.openstreetmap.org/copyright" data-id="kontributor OpenStreetMap">OpenStreetMap contributors</a>, <span data-id="disederhanakan dari">simplified from the</span> <a href="https://github.com/ahsa29/kpu-osm-boundaries-2026" data-id="peta 9 Oktober 2026, revisi 10 Oktober">9 October 2026 boundary snapshot, 10 October revision</a>, <span data-id="dengan lisensi">under</span> <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
       </div>
     </details>

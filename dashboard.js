@@ -26,7 +26,7 @@ function setLanguage(next) {
   document.documentElement.lang = language;
   document.querySelector('meta[name="description"]').content = tr(
     "Jelajahi jumlah dan persentase peserta yang diterima serta hasil per lokasi ujian UTBK 2024.",
-    "Explore UTBK 2024 acceptance counts, rates, and centre results by test location.");
+    "Explore UTBK 2024 acceptance counts and rates by test location.");
   integer = new Intl.NumberFormat(language);
   const twoDecimals = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
   percentage = new Intl.NumberFormat(language, { ...twoDecimals, style: "percent" });
@@ -93,6 +93,17 @@ function totals(p) {
   return tr(`${accepted} diterima dari ${total} peserta tercatat`,
     `${accepted} accepted out of ${total} recorded participants`) + ` (${percentage.format(rate(p))})`;
 }
+function inferenceNote(p) {
+  const inferred = p.locations.reduce((n, site) => n + (site.inferred ? site.participants : 0), 0);
+  if (!inferred) return "";
+  const count = integer.format(inferred);
+  const total = integer.format(p.participants);
+  const share = percentage.format(inferred / p.participants);
+  return tr(
+    `Untuk ${count} dari ${total} peserta (${share}), provinsi diperkirakan berdasarkan urutan lokasi ujian yang diterbitkan.`,
+    `For ${count} of ${total} participants (${share}), the province was inferred from the published order of test locations.`);
+}
+
 function qualifier(p) {
   if (p.excludesSharedUi) return tr(" Tidak termasuk lokasi gabungan Universitas Indonesia.", " Excludes shared Universitas Indonesia sites.");
   if (smallGroup(p)) return tr(` Kelompok kecil, hanya ${p.participants} peserta tercatat.`, ` Small group of ${p.participants} recorded participants.`);
@@ -164,6 +175,46 @@ function initialize(data, boundaries) {
   function metricValue(p) {
     const measure = measures[metric];
     return measure.format(measure.value(p));
+  }
+
+  // Use every province, before display reversal or filtering. Shared UI has no provincial allocation.
+  function renderOverview(sorted) {
+    const first = sorted[0];
+    const last = sorted[sorted.length - 1];
+    const summary = byId("distribution");
+    const bold = value => element("strong", value);
+    const extremes = tr(
+      `Dari ${sorted.length} provinsi, ${first.name} tertinggi (${metricValue(first)}) dan ${last.name} terendah (${metricValue(last)}).`,
+      `Across ${sorted.length} provinces, ${first.name} leads with ${metricValue(first)} and ${last.name} is lowest with ${metricValue(last)}.`);
+    const excluded = [first, last].filter(p => p.excludesSharedUi).map(p => p.name).join(", ");
+    const runnerUp = sorted[1];
+    const exception = metric === "rate" && runnerUp && smallGroup(runnerUp) ? tr(
+      ` ${runnerUp.name} di peringkat kedua hanya memiliki ${runnerUp.accepted} peserta diterima dari ${runnerUp.participants} peserta tercatat.`,
+      ` Second-ranked ${runnerUp.name} has ${runnerUp.accepted} accepted out of just ${runnerUp.participants} recorded participants.`) : "";
+    byId("ranking-overview").textContent = extremes + (excluded ? tr(
+      ` Angka ${excluded} tidak mencakup lokasi gabungan UI.`,
+      ` Figures for ${excluded} exclude the shared UI sites.`) : "") + exception;
+
+    if (metric === "accepted") {
+      const sum = list => list.reduce((n, p) => n + p.accepted, 0);
+      const share = percentage.format(sum(sorted.slice(0, 4)) / sum(sorted));
+      summary.replaceChildren(tr("Empat provinsi teratas menyumbang ", "The top four provinces account for "),
+        bold(share), tr(" dari total peserta diterima yang dapat dipetakan ke provinsi.", " of acceptances assigned to provinces."));
+    } else {
+      const middle = Math.floor(sorted.length / 2);
+      const median = (rate(sorted[middle]) + rate(sorted[Math.floor((sorted.length - 1) / 2)])) / 2;
+      const high = sorted.filter(p => rate(p) >= .5).length;
+      summary.replaceChildren(tr("Median persentase diterima antarprovinsi adalah ", "The median provincial acceptance rate is "),
+        bold(percentage.format(median)), ". ", bold(tr(`${high} dari ${sorted.length}`, `${high} of ${sorted.length}`)),
+        tr(" provinsi mencapai 50% atau lebih.", " provinces reach at least 50%."));
+    }
+  }
+
+  function rankDescription(p) {
+    const rank = entries.get(p.code).rank.textContent;
+    const label = measures[metric].label.toLowerCase();
+    return tr(`Peringkat nasional ${rank} dari ${entries.size} berdasarkan ${label}.`,
+      `National rank ${rank} of ${entries.size} by ${label}.`);
   }
 
   // Each inset fits its own outline. Only the colour scale is shared.
@@ -291,14 +342,15 @@ function initialize(data, boundaries) {
     byId("map-feature-value").textContent = metricValue(featured);
     byId("map-feature-name").textContent = featured.name;
 
-    const selection = selected ? tr(" Dipilih ", " Selected ") + `${selected.name}, ${totals(selected)}.${qualifier(selected)}` : "";
-    byId("map-description").textContent = tr(
-      `${label} berdasarkan provinsi lokasi ujian. Warna lebih terang menunjukkan nilai lebih tinggi. ` +
-      `${leader.name} tertinggi dari 38 provinsi dengan ${metricValue(leader)}.${selection} ` +
-      "Gunakan peringkat provinsi untuk menelusuri nilai dan lokasi ujian dengan papan ketik.",
-      `${label} by assigned test province. Lighter colours mean higher values. ` +
-      `${leader.name} leads the 38 provinces with ${metricValue(leader)}.${selection} ` +
-      "Use the province ranking to explore all values and test centres by keyboard.");
+    const selection = selected ? tr(`${selected.name} dipilih.`, `${selected.name} selected.`) +
+      ` ${rankDescription(selected)} ${totals(selected)}.${qualifier(selected)}` : "";
+    byId("map-description").textContent = [
+      tr(`${label} berdasarkan provinsi lokasi ujian. Warna lebih terang menunjukkan nilai lebih tinggi.`,
+        `${label} by assigned test province. Lighter colours mean higher values.`),
+      byId("ranking-overview").textContent, byId("distribution").textContent, selection,
+      tr("Gunakan peringkat provinsi untuk menelusuri nilai dan lokasi ujian dengan papan ketik.",
+        "Use the province ranking to explore values and test locations by keyboard.")
+    ].filter(Boolean).join(" ");
   }
 
   function fitDock() {
@@ -344,7 +396,8 @@ function initialize(data, boundaries) {
       return;
     }
     hidePreview();
-    if (entries.get(province.code).row.hidden) {
+    const cleared = entries.get(province.code).row.hidden;
+    if (cleared) {
       search.value = "";
       filterRows();
     }
@@ -358,8 +411,9 @@ function initialize(data, boundaries) {
     popup.hidden = false;
     updateConnector();
     renderSelection();
-    status.textContent = `${province.name}. ${locationCount(province)}.${qualifier(province)}`;
     focusPanel();
+    status.textContent = (cleared ? tr("Pencarian dihapus. ", "Search cleared. ") : "") +
+      tr(`${province.name} dipilih. `, `${province.name} selected. `) + locationCount(province) + ".";
   }
 
   function renderCentres() {
@@ -371,8 +425,14 @@ function initialize(data, boundaries) {
     byId("location-view").hidden = false;
     byId("detail-title").textContent = province.name;
     byId("detail-total").hidden = false;
-    popup.setAttribute("aria-describedby", "detail-total");
-    byId("detail-total").textContent = totals(province) + (smallGroup(province) ? " · " + groupLabel() : "");
+    byId("detail-rank").hidden = false;
+    byId("detail-rank").textContent = rankDescription(province);
+    const note = byId("detail-inference");
+    note.textContent = inferenceNote(province);
+    note.hidden = !note.textContent;
+    popup.setAttribute("aria-describedby", ["detail-rank", "detail-total",
+      province.excludesSharedUi && "shared-card", !note.hidden && note.id].filter(Boolean).join(" "));
+    byId("detail-total").textContent = totals(province) + (smallGroup(province) ? " · " + groupLabel() : "") + ".";
     byId("shared-card").hidden = !province.excludesSharedUi;
     byId("detail-order").textContent = locationCount(province) + " · " + measure.label + tr(" tertinggi dahulu", ", highest first");
     const rows = locations.map((location) => {
@@ -386,12 +446,12 @@ function initialize(data, boundaries) {
       if (smallGroup(location)) name.append(element("span", groupLabel(), "small-location"));
       if (metric === "rate") {
         counts.append(element("strong", percentage.format(rate(location))),
-          element("span", tr(" diterima", " accepted"), "sr-only"));
+          element("span", ". ", "sr-only"));
         const fraction = element("span", accepted, "centre-base");
         fraction.append(element("span", tr(" diterima", " accepted"), "sr-only"), tr(" dari ", " of ") + total);
         counts.append(fraction);
       } else {
-        counts.append(element("strong", accepted), element("span", tr(" diterima", " accepted out"), "sr-only"),
+        counts.append(element("strong", accepted), element("span", tr(" diterima", " accepted"), "sr-only"),
           tr(" dari ", " of ") + total);
       }
       counts.append(element("span", tr(" peserta tercatat", " recorded participants"), "sr-only"));
@@ -439,6 +499,7 @@ function initialize(data, boundaries) {
     byId("compare-view").hidden = false;
     byId("comparison").hidden = true;
     byId("detail-total").hidden = true;
+    byId("detail-rank").hidden = true;
     popup.removeAttribute("aria-describedby");
     labelComparison();
     compared = null;
@@ -499,6 +560,14 @@ function initialize(data, boundaries) {
     setOptionsOpen(false);
   }
 
+  function cancelOptions() {
+    dismissOptions();
+    status.textContent = compared
+      ? tr(`Kembali ke perbandingan ${selected.name} dan ${compared.name}.`,
+        `Restored comparison of ${selected.name} and ${compared.name}.`)
+      : tr("Pilihan ditutup. Belum ada provinsi pembanding.", "Options closed. No comparison province selected.");
+  }
+
   function chooseOption(option) {
     if (!option) return;
     compared = provinces.get(option.dataset.code);
@@ -522,17 +591,17 @@ function initialize(data, boundaries) {
     if (compareOptions.hidden) {
       compareInput.select();
       showOptions();
-    } else dismissOptions();
+    } else cancelOptions();
   });
   compareOptions.addEventListener("mousedown", event => event.preventDefault());
   compareOptions.addEventListener("click", event => chooseOption(event.target.closest('[role="option"]')));
   compareInput.addEventListener("keydown", event => {
     if (event.isComposing) return;
-    if (event.key === "Tab" && !compareOptions.hidden) dismissOptions();
+    if (event.key === "Tab" && !compareOptions.hidden) cancelOptions();
     if (event.key === "Escape" && !compareOptions.hidden) {
       event.preventDefault();
       event.stopPropagation();
-      dismissOptions();
+      cancelOptions();
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       if (compareOptions.hidden) showOptions();
@@ -548,7 +617,7 @@ function initialize(data, boundaries) {
   });
   // Wait for the click to land. Collapsing on blur moves the Back button before mouseup.
   document.addEventListener("click", event => {
-    if (!compareOptions.hidden && !event.target.closest(".picker, .languages")) dismissOptions();
+    if (!compareOptions.hidden && !event.target.closest(".picker, .languages")) cancelOptions();
   }, true);
 
   function showComparison() {
@@ -565,24 +634,24 @@ function initialize(data, boundaries) {
     function addMeasure(title, value, format, gapLabel) {
       const left = value(a);
       const right = value(b);
-      const tr = element("tr");
+      const row = element("tr");
       const th = element("th", title);
       th.scope = "row";
-      tr.append(th, element("td", format(left)), element("td", format(right)));
-      table.append(tr);
+      row.append(th, element("td", format(left)), element("td", format(right)));
+      table.append(row);
       const delta = Math.abs(left - right);
       const item = element("li");
       if (delta) {
         item.append(left > right ? a.name : b.name, " · ", element("strong", gapLabel(delta)));
       } else {
-        item.textContent = tr(`${title} sama`, `Equal ${title.toLowerCase()}`);
+        item.textContent = tr(`${title} sama`, `Same ${title.toLowerCase()}`);
       }
       gaps.append(item);
-      messages.push(item.textContent);
+      messages.push(item.textContent.replace(" · ", tr(" memiliki ", " has ")));
     }
-    addMeasure(tr("Diterima", "Accepted"), p => p.accepted, measures.accepted.format,
+    addMeasure(measures.accepted.label, p => p.accepted, measures.accepted.format,
       n => integer.format(n) + tr(" peserta lebih banyak diterima", " more accepted"));
-    addMeasure(tr("Peserta", "Participants"), p => p.participants, measures.accepted.format,
+    addMeasure(tr("Jumlah peserta", "Participant count"), p => p.participants, measures.accepted.format,
       n => integer.format(n) + tr(" peserta lebih banyak", " more participants"));
     addMeasure(measures.rate.label, rate, measures.rate.format,
       n => (n < .0001 ? tr("kurang dari 0,01", "under 0.01") : gapNumber.format(n * 100)) +
@@ -593,10 +662,15 @@ function initialize(data, boundaries) {
       "Provincial figures exclude the shared Universitas Indonesia sites in Depok and Salemba."));
     for (const p of [a, b].filter(smallGroup)) notes.push(tr(
       `${p.name} hanya memiliki ${p.participants} peserta tercatat.`, `${p.name} has only ${p.participants} recorded participants.`));
+    for (const p of [a, b]) {
+      const note = inferenceNote(p);
+      if (note) notes.push(`${p.name} · ${note}`);
+    }
     byId("compare-note").hidden = !notes.length;
-    byId("compare-note").textContent = notes.join(" ");
+    byId("compare-note").replaceChildren(...notes.map(note => element("p", note)));
     byId("comparison").hidden = !compareOptions.hidden;
-    status.textContent = a.name + tr(" dan ", " and ") + `${b.name}. ${messages.join(". ")}. ${notes.join(" ")}`;
+    status.textContent = a.name + tr(" dan ", " and ") + `${b.name}. ${messages.join(". ")}.` +
+      (notes.length ? tr(" Lihat catatan perbandingan.", " See comparison notes.") : "");
   }
 
   function backToCentres() {
@@ -679,6 +753,7 @@ function initialize(data, boundaries) {
     const { label, value, breaks } = measures[metric];
     const sorted = [...data.provinces].sort((a, b) => value(b) - value(a) || provinceOrder.compare(a.name, b.name));
     leader = sorted[0];
+    renderOverview(sorted);
     const direction = ascending ? tr("terendah dahulu", "lowest first") : tr("tertinggi dahulu", "highest first");
     const bandSizes = cividis.map(() => 0);
     byId("legend-title").textContent = label;
@@ -712,9 +787,9 @@ function initialize(data, boundaries) {
       count.classList.toggle("emphasis", !byRate);
       rateValue.classList.toggle("emphasis", byRate);
       const description = tr(
-        `Lihat lokasi ujian di ${province.name}. Peringkat nasional ${index + 1} berdasarkan ${label.toLowerCase()}. ` +
+        `Lihat lokasi ujian di ${province.name}. ${rankDescription(province)} ` +
         `${count.textContent} diterima. Persentase diterima ${rateValue.textContent}.`,
-        `Show test centres in ${province.name}. National rank ${index + 1} by ${label.toLowerCase()}. ` +
+        `Show test locations in ${province.name}. ${rankDescription(province)} ` +
         `${count.textContent} accepted. ${rateValue.textContent} acceptance rate.`) + qualifier(province);
       if (inset) {
         inset.setAttribute("aria-label", description);
@@ -747,7 +822,7 @@ function initialize(data, boundaries) {
     status.textContent = tr(
       `Diurutkan menurut ${label}, ${ascending ? "terendah" : "tertinggi"} dahulu. ${leader.name} tertinggi secara nasional dengan ${metricValue(leader)}. `,
       `Ranked by ${label}, ${ascending ? "lowest" : "highest"} first. ${leader.name} leads nationally with ${metricValue(leader)}. `
-    ) + byId("results").textContent + "." +
+    ) + byId("results").textContent.replace(/\.$/, "") + "." +
       (selected && byId("compare-view").hidden ? " " + byId("detail-order").textContent + "." : "");
   }
 
@@ -762,9 +837,9 @@ function initialize(data, boundaries) {
       "Depok dan Salemba memakai satu kode sehingga data ini dikecualikan dari total, peringkat, dan perbandingan provinsi. Persentase dari kelompok di bawah 100 peserta diberi tanda.",
       `National totals include the shared Universitas Indonesia group of ${participants} recorded participants and ${accepted} accepted once. ` +
       "Depok and Salemba share a code, so provincial totals, rankings and comparisons exclude these records. We flag rates based on fewer than 100 participants.");
-    byId("inferred-coverage").textContent = data.inferredLocations + tr(
-      " penetapan subpusat diperkirakan berdasarkan urutan lokasi yang diterbitkan.",
-      " sub-centre assignments follow the published location order.");
+    byId("inferred-coverage").textContent = tr(
+      `Untuk ${data.inferredLocations} subpusat, provinsi diperkirakan berdasarkan urutan lokasi dalam daftar.`,
+      `For ${data.inferredLocations} sub-centres, we inferred the province from the order of published locations.`);
     byId("shared-values").textContent = totals(data.sharedUi);
     filterRows();
     renderMetric();
