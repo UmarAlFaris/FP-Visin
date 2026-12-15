@@ -1,87 +1,92 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore UTBK 2024 acceptance counts, rates, and centre results by test location.">
-  <title>UTBK 2024 acceptance · Group 08</title>
+  <title data-id="Penerimaan UTBK 2024 · Kelompok 08">UTBK 2024 acceptance · Group 08</title>
   <link rel="stylesheet" href="styles.css">
   <script src="utbk-2024.js" defer></script>
   <script src="province-paths.js" defer></script>
   <script src="dashboard.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#ranking-title">Skip to province ranking</a>
+  <a class="skip" href="#ranking-title" data-id="Langsung ke peringkat provinsi">Skip to province ranking</a>
   <header class="masthead">
     <div class="shell masthead-inner">
       <div class="masthead-id">
         <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" fill="currentColor">
           <rect x="1" y="2" width="20" height="4" rx="1"/><rect x="1" y="9" width="14" height="4" rx="1"/><rect x="1" y="16" width="8" height="4" rx="1"/>
         </svg>
-        <span>EA234506</span><span>Group 08</span>
+        <span>EA234506</span><span data-id="Kelompok 08">Group 08</span>
       </div>
-      <nav><a href="#ranking-title">Province ranking</a><a href="#data-notes">Data &amp; method</a></nav>
+      <nav><a href="#ranking-title" data-id="Peringkat provinsi">Province ranking</a><a href="#data-notes" data-id="Data &amp; metode">Data &amp; method</a></nav>
+      <div class="languages" role="group" aria-label="Language" data-id-label="Bahasa">
+        <button type="button" lang="id" data-lang="id" aria-pressed="true" aria-label="ID · Bahasa Indonesia">ID</button>
+        <button type="button" lang="en" data-lang="en" aria-pressed="false" aria-label="EN · English">EN</button>
+      </div>
     </div>
   </header>
 
   <main class="shell">
     <div class="overview">
       <div>
-        <h1>UTBK 2024 acceptance</h1>
-        <p>SNBT outcomes by assigned test location</p>
+        <h1 data-id="Penerimaan UTBK 2024">UTBK 2024 acceptance</h1>
+        <p data-id="Hasil SNBT berdasarkan lokasi ujian yang ditetapkan">SNBT outcomes by assigned test location</p>
       </div>
       <div class="national">
-        <p id="national-label">National totals · Includes shared UI sites</p>
+        <p id="national-label" data-id="Total nasional · Termasuk lokasi gabungan UI">National totals · Includes shared UI sites</p>
         <dl aria-labelledby="national-label">
-          <div><dt>Recorded participants</dt><dd id="national-participants">—</dd></div>
-          <div><dt>Accepted</dt><dd id="national-accepted">—</dd></div>
-          <div><dt>Acceptance rate</dt><dd id="national-rate">—</dd></div>
+          <div><dt data-id="Peserta tercatat">Recorded participants</dt><dd id="national-participants">—</dd></div>
+          <div><dt data-id="Diterima">Accepted</dt><dd id="national-accepted">—</dd></div>
+          <div><dt data-id="Persentase diterima">Acceptance rate</dt><dd id="national-rate">—</dd></div>
         </dl>
       </div>
     </div>
 
-    <noscript><p class="warning">Enable JavaScript to explore the dashboard.</p></noscript>
-    <p class="warning" id="data-error" hidden>The aggregate results or map could not load. Keep the files in the same folder.</p>
+    <noscript><p class="warning">Aktifkan JavaScript untuk membuka dasbor. <span lang="en">Enable JavaScript to explore the dashboard.</span></p></noscript>
+    <p class="warning" id="data-error" hidden data-id="Data atau peta gagal dimuat. Simpan semua berkas dalam satu folder.">The aggregate results or map could not load. Keep the files in the same folder.</p>
     <p class="sr-only" id="status" role="status" aria-atomic="true"></p>
 
     <div id="dashboard" hidden>
       <section class="card atlas" aria-labelledby="map-heading">
         <header class="section-head atlas-head">
           <div>
-            <h2 id="map-heading">Acceptance by province</h2>
-            <p>Select a province on the map or in the ranking to see test centres.</p>
+            <h2 id="map-heading" data-id="Penerimaan per provinsi">Acceptance by province</h2>
+            <p data-id="Pilih provinsi di peta atau peringkat untuk melihat lokasi ujian.">Select a province on the map or in the ranking to see test centres.</p>
           </div>
           <fieldset class="metric-control">
-            <legend class="sr-only">Rank by</legend>
-            <span aria-hidden="true">Rank by</span>
+            <legend class="sr-only" data-id="Urutkan berdasarkan">Rank by</legend>
+            <span aria-hidden="true" data-id="Urutkan berdasarkan">Rank by</span>
             <div>
               <input type="radio" name="metric" id="metric-count" value="accepted" checked>
-              <label for="metric-count">Accepted count</label>
+              <label for="metric-count" data-id="Jumlah diterima">Accepted count</label>
               <input type="radio" name="metric" id="metric-rate" value="rate">
-              <label for="metric-rate">Acceptance rate</label>
+              <label for="metric-rate" data-id="Persentase diterima">Acceptance rate</label>
             </div>
           </fieldset>
         </header>
         <div class="atlas-body">
           <div class="map-viewport" id="map-viewport">
-            <svg id="map" viewBox="15 18 930 368" role="group" aria-labelledby="map-title" aria-describedby="map-description">
-              <title id="map-title">Map of Indonesia's test provinces</title>
+            <svg id="map" viewBox="15 18 930 380" role="group" aria-labelledby="map-title" aria-describedby="map-description">
+              <title id="map-title" data-id="Peta provinsi lokasi ujian di Indonesia">Map of Indonesia's test provinces</title>
               <desc id="map-description"></desc>
               <g id="map-provinces"></g>
               <g class="map-labels" aria-hidden="true">
                 <text x="88" y="217">SUMATERA</text>
                 <text x="354" y="102">KALIMANTAN</text>
-                <text x="315" y="338">JAWA</text>
+                <text x="378" y="267">JAWA</text>
                 <text x="567" y="131">SULAWESI</text>
-                <text x="700" y="229">MALUKU</text>
                 <text x="884" y="162">PAPUA</text>
-                <text x="517" y="367">NUSA TENGGARA</text>
+                <text x="572" y="378">NUSA TENGGARA</text>
               </g>
               <g id="map-outline" pointer-events="none" aria-hidden="true" hidden>
                 <path class="map-halo"></path>
                 <path class="map-outline"></path>
               </g>
             </svg>
+            <svg class="guide-lines" aria-hidden="true"></svg>
+            <div id="map-shortcuts"></div>
             <div id="map-pin" aria-hidden="true" hidden></div>
             <div id="preview" aria-hidden="true" hidden>
               <strong id="preview-name"></strong>
@@ -92,14 +97,14 @@
           </div>
           <div class="map-context">
             <div class="legend">
-              <div class="legend-head"><strong id="legend-title"></strong><span>Provinces</span></div>
+              <div class="legend-head"><strong id="legend-title"></strong><span data-id="Provinsi">Provinces</span></div>
               <ul id="legend-items" role="list" aria-labelledby="legend-title"></ul>
             </div>
             <div class="map-leader" id="map-feature">
               <p id="map-feature-label">Highest accepted count</p>
               <strong id="map-feature-value"></strong>
               <p id="map-feature-name"></p>
-              <button id="jump-details" type="button" class="text-action" hidden>View details ↓</button>
+              <button id="jump-details" type="button" class="text-action" hidden data-id="Lihat detail ↓">View details ↓</button>
             </div>
           </div>
         </div>
@@ -110,32 +115,32 @@
         <section class="card ranking" aria-labelledby="ranking-title">
           <header class="section-head ranking-head">
             <div>
-              <h2 id="ranking-title" tabindex="-1">Province ranking</h2>
+              <h2 id="ranking-title" tabindex="-1" data-id="Peringkat provinsi">Province ranking</h2>
               <p id="ranking-description"></p>
             </div>
             <div class="search">
-              <label class="sr-only" for="province-search">Find a province or Universitas Indonesia</label>
+              <label class="sr-only" for="province-search" data-id="Cari provinsi atau Universitas Indonesia">Find a province or Universitas Indonesia</label>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
               </svg>
-              <input type="search" id="province-search" placeholder="Search province or UI" autocomplete="off" spellcheck="false" aria-controls="province-list" aria-describedby="results">
-              <button type="button" id="clear-search" aria-label="Clear search" hidden>×</button>
+              <input type="search" id="province-search" placeholder="Search province or UI" data-id-placeholder="Cari provinsi atau UI" autocomplete="off" spellcheck="false" aria-controls="province-list" aria-describedby="results">
+              <button type="button" id="clear-search" aria-label="Clear search" data-id-label="Hapus pencarian" hidden>×</button>
             </div>
           </header>
           <div class="ranking-columns">
-            <span>Province <span id="ranking-scale"></span></span>
-            <button type="button" data-sort="accepted" aria-controls="province-list">Accepted <span aria-hidden="true"></span></button>
-            <button type="button" data-sort="rate" aria-controls="province-list">Rate <span aria-hidden="true"></span></button>
+            <span><span data-id="Provinsi">Province</span> <span id="ranking-scale"></span></span>
+            <button type="button" data-sort="accepted" aria-controls="province-list"><b data-id="Diterima">Accepted</b> <span aria-hidden="true"></span></button>
+            <button type="button" data-sort="rate" aria-controls="province-list"><b data-id="Persen">Rate</b> <span aria-hidden="true"></span></button>
           </div>
           <p id="results" class="sr-only"></p>
           <ol class="province-list" id="province-list" role="list" aria-describedby="ranking-description"></ol>
         </section>
 
-        <aside class="detail-dock" id="detail-dock" aria-label="Province details">
+        <aside class="detail-dock" id="detail-dock" aria-label="Province details" data-id-label="Detail provinsi">
           <div class="card detail-placeholder" id="detail-placeholder">
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>
-            <div><h2>Test centres</h2>
-            <p>Select a province to explore locations or compare results.</p></div>
+            <div><h2 data-id="Lokasi ujian">Test centres</h2>
+            <p data-id="Pilih provinsi untuk melihat lokasi ujian atau membandingkan hasil.">Select a province to explore locations or compare results.</p></div>
           </div>
           <section class="card detail-popup" id="province-detail" aria-labelledby="detail-title" aria-describedby="detail-total" tabindex="-1" hidden>
             <header class="detail-head">
@@ -143,37 +148,45 @@
                 <h2 id="detail-title"></h2>
                 <p id="detail-total"></p>
               </div>
-              <button class="close-button" id="detail-close" type="button" aria-label="Close province details">×</button>
+              <button class="close-button" id="detail-close" type="button" aria-label="Close province details" data-id-label="Tutup detail provinsi">×</button>
             </header>
             <div id="location-view">
               <div class="detail-actions">
-                <button class="compare-button" type="button" id="compare-open">Compare provinces</button>
-                <button class="text-action" type="button" id="jump-map">Show on map ↑</button>
+                <button class="compare-button" type="button" id="compare-open" data-id="Bandingkan provinsi">Compare provinces</button>
+                <button class="text-action" type="button" id="jump-map" data-id="Lihat di peta ↑">Show on map ↑</button>
               </div>
               <div id="shared-card" hidden>
-                <h3>Universitas Indonesia <span>Shared sites</span></h3>
+                <h3>Universitas Indonesia <span data-id="Lokasi gabungan">Shared sites</span></h3>
                 <p id="shared-values"></p>
-                <p>Depok and Salemba share one code. Counted only in national totals.</p>
+                <p data-id="Depok dan Salemba memakai satu kode. Hanya dihitung dalam total nasional.">Depok and Salemba share one code. Counted only in national totals.</p>
               </div>
               <p class="detail-order" id="detail-order"></p>
-              <div class="centre-scroll" id="centre-scroll" role="region" aria-label="Test centre list" aria-describedby="detail-order" tabindex="0">
-                <ol id="centre-list" role="list"></ol>
-              </div>
+              <ol id="centre-list" role="list" aria-labelledby="detail-order"></ol>
+              <button id="centre-toggle" type="button" aria-expanded="false" aria-controls="centre-list" hidden></button>
             </div>
             <div id="compare-view" hidden>
               <label for="compare-province" id="compare-label">Compare with</label>
-              <select id="compare-province"></select>
+              <div class="picker">
+                <input id="compare-province" role="combobox" autocomplete="off" spellcheck="false"
+                  aria-autocomplete="list" aria-expanded="false" aria-controls="compare-options"
+                  placeholder="Search or choose a province" data-id-placeholder="Cari atau pilih provinsi">
+                <button type="button" id="compare-toggle" tabindex="-1" aria-label="Show options" data-id-label="Tampilkan pilihan" aria-controls="compare-options" aria-expanded="false">
+                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                </button>
+                <ul id="compare-options" role="listbox" aria-labelledby="compare-label" hidden></ul>
+                <p id="compare-empty" hidden data-id="Tidak ada provinsi yang cocok">No matching provinces</p>
+              </div>
               <div id="comparison" hidden>
                 <table>
-                  <caption class="sr-only">Provincial outcomes by assigned test location</caption>
-                  <thead><tr><th scope="col">Measure</th><th scope="col" id="compare-a"></th><th scope="col" id="compare-b"></th></tr></thead>
+                  <caption class="sr-only" data-id="Hasil per provinsi berdasarkan lokasi ujian yang ditetapkan">Provincial outcomes by assigned test location</caption>
+                  <thead><tr><th scope="col" data-id="Ukuran">Measure</th><th scope="col" id="compare-a"></th><th scope="col" id="compare-b"></th></tr></thead>
                   <tbody id="compare-body"></tbody>
                 </table>
-                <h3>Difference</h3>
+                <h3 data-id="Selisih">Difference</h3>
                 <ul id="compare-gaps" role="list"></ul>
                 <p id="compare-note" hidden></p>
               </div>
-              <button type="button" class="text-action" id="compare-back">← Back to test centres</button>
+              <button type="button" class="text-action" id="compare-back" data-id="← Kembali ke lokasi ujian">← Back to test centres</button>
             </div>
           </section>
         </aside>
@@ -182,12 +195,12 @@
     </div>
 
     <details class="methods" id="data-notes">
-      <summary>Data &amp; method</summary>
+      <summary data-id="Data &amp; metode">Data &amp; method</summary>
       <div class="methods-content">
-        <p>Acceptance rate is the number accepted divided by all recorded participants. Results are grouped by assigned test location, regardless of which university admitted the participant. The extract has no attendance field.</p>
-        <p>National totals include the shared Universitas Indonesia group of <span id="shared-ui"></span> once. Depok and Salemba share a code, so provincial totals, rankings and comparisons exclude these records. We flag rates based on fewer than 100 participants.</p>
-        <p>Outcomes use Group 08’s aggregate of the local <a href="https://github.com/hansputera/snbt-historic">SNBT Historic</a> 2024 extract and 2024 centre mapping. <span id="inferred-coverage"></span></p>
-        <p>Map boundaries © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, simplified from the <a href="https://github.com/ahsa29/kpu-osm-boundaries-2026">9 October 2026 boundary snapshot, 10 October revision</a>, under <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
+        <p data-id="Persentase diterima dihitung dari jumlah peserta yang diterima dibagi seluruh peserta tercatat. Hasil dikelompokkan berdasarkan lokasi ujian yang ditetapkan, terlepas dari perguruan tinggi yang menerima peserta. Data tidak mencatat kehadiran.">Acceptance rate is the number accepted divided by all recorded participants. Results are grouped by assigned test location, regardless of which university admitted the participant. The extract has no attendance field.</p>
+        <p id="ui-method"></p>
+        <p><span data-id="Kelompok 08 mengolah data tahun 2024 dari">Group 08 aggregated the 2024 extract from</span> <a href="https://github.com/hansputera/snbt-historic">SNBT Historic</a> <span data-id="dan pemetaan lokasi ujian 2024.">and the 2024 centre mapping.</span> <span id="inferred-coverage"></span></p>
+        <p><span data-id="Batas wilayah ©">Map boundaries ©</span> <a href="https://www.openstreetmap.org/copyright" data-id="kontributor OpenStreetMap">OpenStreetMap contributors</a>, <span data-id="disederhanakan dari">simplified from the</span> <a href="https://github.com/ahsa29/kpu-osm-boundaries-2026" data-id="peta 9 Oktober 2026, revisi 10 Oktober">9 October 2026 boundary snapshot, 10 October revision</a>, <span data-id="dengan lisensi">under</span> <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
       </div>
     </details>
   </main>
