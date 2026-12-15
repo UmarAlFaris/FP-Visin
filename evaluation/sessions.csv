@@ -1,6 +1,11 @@
-session_id,phase,date,start_time,setting,team_present,notes
-S01,pre,2026-14-12,09:30,Laptop,"@ThisDecember @Fortwikszz @UmarAlFaris", None
-S02,pre,2026-14-12,09:40,Laptop,"@ThisDecember @Fortwikszz @UmarAlFaris", None
-S03,pre,2026-14-12,09:50,Laptop,"@ThisDecember @Fortwikszz @UmarAlFaris", None
-S04,pre,2026-14-12,10:00,Laptop,"@ThisDecember @Fortwikszz @UmarAlFaris", None
-S05,pre,2026-14-12,10:10,Laptop,"@ThisDecember @Fortwikszz @UmarAlFaris", None
+session_id,round,date,start_time,setting,age_18_plus,consent_verbal,new_participant,team_present
+S01,R1,2026-12-14,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"
+S02,R1,2026-12-14,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"
+S03,R1,2026-12-14,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"
+S04,R1,2026-12-14,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"
+S05,R1,2026-12-14,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"
+S06,R2,2026-12-15,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"
+S07,R2,2026-12-15,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"
+S08,R2,2026-12-15,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"
+S09,C1,2026-12-15,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"
+S10,C2,2026-12-15,,laptop,yes,yes,yes,"@ThisDecember" "@Fortwikszz" "@UmarAlFaris"

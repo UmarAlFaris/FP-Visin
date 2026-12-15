@@ -1,0 +1,3 @@
+- We use ChatGPT, Claude, and Gemini to help build the application from the decisions that we decide ourselfs
+- We use Gemini to translate language accurately
+- We use Microsoft text to speech to test the accesibility functions of the website
