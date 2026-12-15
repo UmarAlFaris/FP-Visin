@@ -35,7 +35,7 @@
         <p data-id="Hasil SNBT berdasarkan lokasi ujian yang ditetapkan">SNBT outcomes by assigned test location</p>
       </div>
       <div class="national">
-        <p id="national-label" data-id="Total nasional · Termasuk lokasi gabungan UI">National totals · Includes shared UI sites</p>
+        <p id="national-label" data-mixed data-id="Total nasional · Termasuk lokasi gabungan UI">National totals · Includes shared UI sites</p>
         <dl aria-labelledby="national-label">
           <div><dt data-id="Peserta tercatat">Recorded participants</dt><dd id="national-participants">—</dd></div>
           <div><dt data-id="Diterima">Accepted</dt><dd id="national-accepted">—</dd></div>
@@ -68,17 +68,17 @@
         </header>
         <div class="atlas-body">
           <div class="map-viewport" id="map-viewport">
+            <p class="sr-only" id="map-description"></p>
             <svg id="map" viewBox="15 18 930 380" role="group" aria-labelledby="map-title" aria-describedby="map-description">
               <title id="map-title" data-id="Peta provinsi lokasi ujian di Indonesia">Map of Indonesia's test provinces</title>
-              <desc id="map-description"></desc>
               <g id="map-provinces"></g>
               <g class="map-labels" aria-hidden="true">
                 <text x="88" y="217" data-id="SUMATRA">SUMATRA</text>
-                <text x="354" y="102">KALIMANTAN</text>
+                <text x="354" y="102" lang="id">KALIMANTAN</text>
                 <text x="378" y="267" data-id="JAWA">JAVA</text>
-                <text x="567" y="131">SULAWESI</text>
-                <text x="884" y="162">PAPUA</text>
-                <text x="572" y="378">NUSA TENGGARA</text>
+                <text x="567" y="131" lang="id">SULAWESI</text>
+                <text x="884" y="162" lang="id">PAPUA</text>
+                <text x="572" y="378" lang="id">NUSA TENGGARA</text>
               </g>
               <g id="map-outline" pointer-events="none" aria-hidden="true" hidden>
                 <path class="map-halo"></path>
@@ -86,9 +86,9 @@
                 <path class="selection-fill"></path>
               </g>
             </svg>
-            <div id="map-pin" aria-hidden="true" hidden></div>
+            <div id="map-pin" lang="id" aria-hidden="true" hidden></div>
             <div id="preview" aria-hidden="true" hidden>
-              <strong id="preview-name"></strong>
+              <strong id="preview-name" lang="id"></strong>
               <div id="preview-values"></div>
               <small id="preview-note"></small>
               <span id="preview-action"></span>
@@ -103,7 +103,7 @@
             <div class="map-leader" id="map-feature">
               <p id="map-feature-label">Highest accepted count</p>
               <strong id="map-feature-value"></strong>
-              <p id="map-feature-name"></p>
+              <p id="map-feature-name" lang="id"></p>
               <button id="jump-details" type="button" class="text-action" hidden data-id="Lihat detail ↓">View details ↓</button>
             </div>
           </div>
@@ -114,11 +114,11 @@
             <div class="inset-group" id="sumatra-insets"></div>
           </section>
           <section aria-labelledby="java-title">
-            <h3 id="java-title" data-id="Jawa dan Bali">Java and Bali</h3>
+            <h3 id="java-title" data-mixed data-id="Jawa dan Bali">Java and Bali</h3>
             <div class="inset-group" id="java-insets"></div>
           </section>
           <section aria-labelledby="maluku-title">
-            <h3 id="maluku-title" data-id="Kepulauan Maluku">Maluku Islands</h3>
+            <h3 id="maluku-title" data-mixed data-id="Kepulauan Maluku">Maluku Islands</h3>
             <div class="inset-group" id="maluku-insets"></div>
           </section>
         </div>
@@ -132,7 +132,7 @@
               <p id="ranking-description"></p>
             </div>
             <div class="search">
-              <label class="sr-only" for="province-search" data-id="Cari provinsi atau Universitas Indonesia">Find a province or Universitas Indonesia</label>
+              <label class="sr-only" for="province-search" data-mixed data-id="Cari provinsi atau Universitas Indonesia">Find a province or Universitas Indonesia</label>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
               </svg>
@@ -173,9 +173,9 @@
               </div>
               <p id="detail-inference" hidden></p>
               <div id="shared-card" hidden>
-                <h3>Universitas Indonesia <span data-id="Lokasi gabungan">Shared sites</span></h3>
+                <h3><bdi lang="id">Universitas Indonesia</bdi> <span data-id="Lokasi gabungan">Shared sites</span></h3>
                 <p id="shared-values"></p>
-                <p data-id="Depok dan Salemba memakai satu kode. Hanya dihitung dalam total nasional.">Depok and Salemba share one code. Counted only in national totals.</p>
+                <p data-mixed data-id="Depok dan Salemba memakai satu kode. Hanya dihitung dalam total nasional.">Depok and Salemba share one code. Counted only in national totals.</p>
               </div>
               <p class="detail-order" id="detail-order"></p>
               <ol id="centre-list" role="list" aria-labelledby="detail-order"></ol>
@@ -196,7 +196,7 @@
               <div id="comparison" hidden>
                 <table>
                   <caption class="sr-only" data-id="Hasil per provinsi berdasarkan lokasi ujian yang ditetapkan">Provincial outcomes by assigned test location</caption>
-                  <thead><tr><th scope="col" data-id="Ukuran">Measure</th><th scope="col" id="compare-a"></th><th scope="col" id="compare-b"></th></tr></thead>
+                  <thead><tr><th scope="col" data-id="Ukuran">Measure</th><th scope="col" id="compare-a" lang="id"></th><th scope="col" id="compare-b" lang="id"></th></tr></thead>
                   <tbody id="compare-body"></tbody>
                 </table>
                 <h3 data-id="Selisih">Difference</h3>
